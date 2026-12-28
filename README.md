@@ -7,13 +7,13 @@ The page is **generated**, not hand-written. Every fact on it is read from
 from that release's GitHub metadata, when the site is built. Nothing is copied
 by hand, so nothing can drift from the app.
 
-## One-time setup: switch Pages to GitHub Actions
+## One-time setup: serve Pages from `gh-pages`
 
-**The repository must serve Pages from GitHub Actions, not from a branch.**
-`Settings → Pages → Build and deployment → Source: GitHub Actions`. There is no
-`index.html` in this repository any more — the page is built into `dist/` on
-every run — so a Pages source still set to "Deploy from a branch" would serve a
-404. This is a one-time change and cannot be made by a workflow.
+**The repository serves Pages from the `gh-pages` branch, not from GitHub
+Actions.** Set `Settings → Pages → Build and deployment → Source: Deploy from a
+branch → gh-pages / (root)`. Each run builds `dist/` and force-pushes it there.
+There is no `index.html` on `main`; the page is generated, never committed to
+`main`.
 
 ## Layout
 
