@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Phonon {{ app.version }} — turn an old phone into an AI server</title>
+<title>Lilim AI {{ app.version }} — turn an old phone into an AI server</title>
 <meta name="description" content="{{ meta.description }}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#08070A" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FFF8F2" media="(prefers-color-scheme: light)">
 <link rel="canonical" href="{{ site.url }}">
-<meta property="og:title" content="Phonon {{ app.version }} — turn an old phone into an AI server">
+<meta property="og:title" content="Lilim AI {{ app.version }} — turn an old phone into an AI server">
 <meta property="og:description" content="{{ meta.og_description }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ site.url }}">
@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Phonon {{ app.version }} — turn an old phone into an AI server">
+<meta name="twitter:title" content="Lilim AI {{ app.version }} — turn an old phone into an AI server">
 <meta name="twitter:description" content="{{ meta.og_description }}">
 <meta name="twitter:image" content="{{ site.url }}og.png">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
@@ -30,11 +30,11 @@
   var root = document.documentElement;
   var mq = matchMedia('(prefers-color-scheme: light)');
   function stored() {
-    try { return localStorage.getItem('phonon-theme'); } catch (e) { return null; }
+    try { return localStorage.getItem('lilim-theme'); } catch (e) { return null; }
   }
   function apply(mode) {
     root.setAttribute('data-theme', mode);
-    window.dispatchEvent(new Event('phonon:theme'));
+    window.dispatchEvent(new Event('lilim:theme'));
   }
   var s = stored();
   apply(s === 'light' || s === 'dark' ? s : (mq.matches ? 'light' : 'dark'));
@@ -44,16 +44,16 @@
   }
   if (mq.addEventListener) mq.addEventListener('change', follow);
   else if (mq.addListener) mq.addListener(follow);
-  window.phononTheme = {
+  window.lilimTheme = {
     choose: function (mode) {
       apply(mode);
-      try { localStorage.setItem('phonon-theme', mode); } catch (e) {}
+      try { localStorage.setItem('lilim-theme', mode); } catch (e) {}
     }
   };
 })();
 </script>
 <style>
-  /* CORE — the Phonon identity: a thermal readout, not a dashboard.
+  /* CORE — the Lilim AI identity: a thermal readout, not a dashboard.
      Hard edges and 2px rules, condensed display type, colour carrying the
      reading. Three faces, all self-hosted from /assets/fonts (SIL OFL 1.1):
      Archivo Black for display, Inter for body, IBM Plex Mono for numbers and
@@ -362,9 +362,9 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="top">
-  <a class="brand" href="#top" aria-label="Phonon home">
+  <a class="brand" href="#top" aria-label="Lilim AI home">
     <svg class="mark" viewBox="0 0 118 118" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg>
-    <span>Phonon</span>
+    <span>Lilim AI</span>
   </a>
   <div class="tools">
     <nav aria-label="Primary">
@@ -396,7 +396,7 @@
       <p class="pills"><span class="pill beta">Early beta · {{ app.version }}</span><span class="pill">Open source</span><span class="pill">Android</span></p>
       <h1 id="hero-title">Turn an old phone into an <span class="accent">AI&nbsp;server.</span></h1>
       <p class="lead">
-        Phonon runs an AI language model on an Android phone. Other programs on your
+        Lilim AI runs an AI language model on an Android phone. Other programs on your
         home network can then use it, the same way they would use OpenAI's service — it
         offers an <b>OpenAI-compatible API</b>. There's no cloud and no subscription, and
         nothing leaves your house.
@@ -407,7 +407,7 @@
             <b>Download the APK</b>
             <small>v{{ app.version }} · {{ release.apk_size }} · {{ release.published }}</small>
           </a>
-          <a class="badge-link" href="{{ app.obtainium_url }}" aria-label="Add Phonon to Obtainium">
+          <a class="badge-link" href="{{ app.obtainium_url }}" aria-label="Add Lilim AI to Obtainium">
             <img src="/assets/badge_obtainium.png" alt="Get it on Obtainium" width="646" height="250">
           </a>
         </div>
@@ -617,7 +617,7 @@
 
     <div class="notice">
       <p><b>Your API key is sent unencrypted.</b></p>
-      <p>Phonon uses plain HTTP, not HTTPS. That means your key and everything you send cross
+      <p>Lilim AI uses plain HTTP, not HTTPS. That means your key and everything you send cross
         your network without encryption. Keep the phone on a network you trust, and never
         open it up to the internet with port forwarding.</p>
     </div>
@@ -713,7 +713,7 @@
     <h2 id="status-title">Early beta.</h2>
     <div class="notice">
       <p><b>Early beta · {{ app.version }}</b></p>
-      <p>Phonon is new software. The measurements on this page are real, but the app will
+      <p>Lilim AI is new software. The measurements on this page are real, but the app will
         have rough edges. Expect things to break, and please
         <a href="{{ app.source_url }}/issues">report it</a> when they do.</p>
     </div>
@@ -724,7 +724,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    <a class="brand small" href="#top" aria-label="Phonon home"><svg class="mark" viewBox="0 0 118 118" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg><span>Phonon</span></a>
+    <a class="brand small" href="#top" aria-label="Lilim AI home"><svg class="mark" viewBox="0 0 118 118" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg><span>Lilim AI</span></a>
     <span>{{ app.license }}</span>
     <span class="grow"></span>
     <a href="{{ app.source_url }}">Source</a>
@@ -741,7 +741,7 @@
 // the label always names what the next press will do.
 (function () {
   var b = document.getElementById('theme-toggle');
-  if (!b || !window.phononTheme) return;
+  if (!b || !window.lilimTheme) return;
   var root = document.documentElement;
   function sync() {
     var light = root.getAttribute('data-theme') === 'light';
@@ -753,9 +753,9 @@
     if (word) word.textContent = light ? 'Light' : 'Dark';
   }
   b.addEventListener('click', function () {
-    window.phononTheme.choose(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    window.lilimTheme.choose(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
   });
-  window.addEventListener('phonon:theme', sync);
+  window.addEventListener('lilim:theme', sync);
   sync();
 })();
 
