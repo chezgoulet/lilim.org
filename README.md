@@ -1,9 +1,9 @@
-# phononai.org
+# lilim.org
 
-The project site for Phonon — old phones as inference servers.
+The project site for Lilim AI — old phones as inference servers.
 
 The page is **generated**, not hand-written. Every fact on it is read from
-[`chezgoulet/phonon`](https://github.com/chezgoulet/phonon) at a release tag, or
+[`chezgoulet/lilim`](https://github.com/chezgoulet/lilim) at a release tag, or
 from that release's GitHub metadata, when the site is built. Nothing is copied
 by hand, so nothing can drift from the app.
 
@@ -38,17 +38,17 @@ is no second copy to fall out of date.
 
 ```sh
 pip install -r build/requirements.txt
-git -C ../phonon fetch --tags
-python3 build/generate.py --app-repo ../phonon --ref v0.1.13 --out dist
-python3 build/linkcheck.py dist --app-repo ../phonon --ref v0.1.13 --offline
+git -C ../lilim fetch --tags
+python3 build/generate.py --app-repo ../lilim --ref v0.1.13 --out dist
+python3 build/linkcheck.py dist --app-repo ../lilim --ref v0.1.13 --offline
 ```
 
-`--release-json FILE` takes a saved `GET /repos/chezgoulet/phonon/releases/tags/<tag>`
+`--release-json FILE` takes a saved `GET /repos/chezgoulet/lilim/releases/tags/<tag>`
 payload, so the generator can run without a token:
 
 ```sh
-gh api repos/chezgoulet/phonon/releases/tags/v0.1.13 > /tmp/release.json
-python3 build/generate.py --app-repo ../phonon --ref v0.1.13 --out dist \
+gh api repos/chezgoulet/lilim/releases/tags/v0.1.13 > /tmp/release.json
+python3 build/generate.py --app-repo ../lilim --ref v0.1.13 --out dist \
   --release-json /tmp/release.json
 ```
 

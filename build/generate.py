@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate phononai.org from a checkout of chezgoulet/phonon at a release tag.
+"""Generate lilim.org from a checkout of chezgoulet/lilim at a release tag.
 
 Every fact on the page comes from a file in the app repository at the tag being
 described, or from the GitHub release for that tag. Nothing is estimated: when a
@@ -9,7 +9,7 @@ here would be indistinguishable from a measured one on the rendered page, which
 is the whole reason this script exists.
 
 Usage:
-    build/generate.py --app-repo ../phonon --ref v0.1.12 --out dist \
+    build/generate.py --app-repo ../lilim --ref v0.1.12 --out dist \
         [--release-json release.json] [--rate 0.15]
 
 Reads git objects with `git show <ref>:<path>`, so the working tree of the app
@@ -44,8 +44,8 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("build/generate.py needs Jinja2: pip install -r build/requirements.txt")
 
-APP_REPO = "chezgoulet/phonon"
-SITE_URL = "https://phononai.org/"
+APP_REPO = "chezgoulet/lilim"
+SITE_URL = "https://lilim.org/"
 DOC_FILES = {
     "performance": "docs/performance.md",
     "sustained": "docs/sustained-load.md",
@@ -176,6 +176,21 @@ def human_bytes(n: int) -> str:
     if n >= 1_000:
         return f"{n / 1_000:.0f} kB"
     return f"{n} B"
+
+
+def legacy_brand(text: str) -> str:
+    """Render pre-rename release copy under the current name.
+
+    Releases before the rename (v0.3.0 and earlier) still carry the old word in
+    their fastlane copy and changelogs. The tag is immutable, so the site
+    normalises the visible brand rather than republishing the old name.
+    """
+    return (
+        text.replace("phononai.org", "lilim.org")
+            .replace("chezgoulet/phonon", "chezgoulet/lilim")
+            .replace("Phonon", "Lilim AI")
+            .replace("phonon", "lilim")
+    )
 
 
 def provenance(node: dict, release_version: str) -> str:
@@ -425,9 +440,9 @@ def og_image(path: Path, version: str):
     hbar(26, 78, 92)   # and across to the bottom-right square
     canvas.disc(px(59), py(59), 5 * unit, ink)
 
-    canvas.text("PHONON", 96, 196, 9, ink)
+    canvas.text("LILIM AI", 96, 196, 9, ink)
     canvas.text(f"v{version}", 96, 330, 4, primary)
-    canvas.text("phononai.org", 96, 404, 2, dim)
+    canvas.text("lilim.org", 96, 404, 2, dim)
 
     canvas.save(path)
 
@@ -494,14 +509,14 @@ def build_data(args) -> dict:
         if code < 1:
             continue
         path = f"fastlane/metadata/android/en-US/changelogs/{code}.txt"
-        text = repo.read(path)
+        text = legacy_brand(repo.read(path))
         changelogs.append({"version_code": code, "text": text.strip()})
     if not changelogs:
         raise Fail("no changelogs found for the current versionCode")
 
     # ---- fastlane copy ----------------------------------------------------
-    tagline = repo.read("fastlane/metadata/android/en-US/short_description.txt").strip()
-    full = repo.read("fastlane/metadata/android/en-US/full_description.txt").strip()
+    tagline = legacy_brand(repo.read("fastlane/metadata/android/en-US/short_description.txt").strip())
+    full = legacy_brand(repo.read("fastlane/metadata/android/en-US/full_description.txt").strip())
     og_description = next((p.strip() for p in full.split("\n\n") if p.strip()), tagline)
 
     # ---- screenshots ------------------------------------------------------
@@ -652,7 +667,7 @@ def build_data(args) -> dict:
             "obtainium_url": f"obtainium://add/https://github.com/{APP_REPO}",
         },
         "release": {
-            "name": release.get("name") or f"Phonon {version}",
+            "name": release.get("name") or f"Lilim AI {version}",
             "published_iso": published_iso,
             "published": published_date,
             "apk_name": apk["name"],
@@ -698,7 +713,7 @@ def build_data(args) -> dict:
         "meta": {
             "tagline": tagline,
             "og_description": og_description,
-            "description": (f"Phonon serves an OpenAI-compatible API from an Android phone. "
+            "description": (f"Lilim AI serves an OpenAI-compatible API from an Android phone. "
                             f"{version}, {human_bytes(apk['size'])}, Android {android_min}+."),
         },
         "screenshots": screenshots,
@@ -814,7 +829,7 @@ def check_placeholders(out: Path):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app-repo", required=True, type=Path,
-                        help="checkout of chezgoulet/phonon")
+                        help="checkout of chezgoulet/lilim")
     parser.add_argument("--ref", required=True,
                         help="tag (or ref) to describe; v0.1.12, or a branch while testing")
     parser.add_argument("--out", default="dist", type=Path)

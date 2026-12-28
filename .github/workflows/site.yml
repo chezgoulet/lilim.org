@@ -1,6 +1,6 @@
 name: site
 
-# The page is generated from a release of chezgoulet/phonon, so it has to be
+# The page is generated from a release of chezgoulet/lilim, so it has to be
 # rebuilt when one appears. Four ways in:
 #
 #   repository_dispatch  the release workflow's app-release event, with the tag
@@ -50,12 +50,12 @@ jobs:
           if [ -z "$TAG" ]; then
             # The newest non-draft release, rather than releases/latest, so a
             # draft does not resolve to the release before it.
-            TAG="$(gh api "repos/chezgoulet/phonon/releases?per_page=20" \
+            TAG="$(gh api "repos/chezgoulet/lilim/releases?per_page=20" \
               --jq '[.[] | select(.draft == false) | .tag_name | select(startswith("v"))][0]')"
           fi
           test -n "$TAG" || { echo "::error::could not resolve an app tag"; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "building the site from chezgoulet/phonon at $TAG"
+          echo "building the site from chezgoulet/lilim at $TAG"
 
       # The generator reads files with `git show <tag>:<path>`, so it needs the
       # objects, not a working tree. fetch-depth: 0 is not required; the single
@@ -63,7 +63,7 @@ jobs:
       - name: Check out the app repository at the tag
         uses: actions/checkout@v4
         with:
-          repository: chezgoulet/phonon
+          repository: chezgoulet/lilim
           ref: ${{ steps.tag.outputs.tag }}
           path: app
           submodules: false

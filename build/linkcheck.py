@@ -7,7 +7,7 @@ carrying that evidence are checked rather than assumed:
 
 * `#anchor` targets must exist as ids in the page.
 * `/path` references must exist in dist/.
-* every `github.com/chezgoulet/phonon/blob/<ref>/<path>` link must name a path
+* every `github.com/chezgoulet/lilim/blob/<ref>/<path>` link must name a path
   that exists at that ref — checked against the local checkout, so a rename at
   the tag cannot leave a dead "source" link behind.
 * the APK URL is fetched, and its Content-Length is compared with the size the
@@ -67,7 +67,7 @@ def main() -> int:
     # A ref may contain slashes (a branch, a release candidate tag), so the ref
     # and the path cannot be separated by a single split. Try every split and
     # accept the one that resolves against the checkout.
-    blob = re.compile(r'https://github\.com/chezgoulet/phonon/blob/([^"#?]+)')
+    blob = re.compile(r'https://github\.com/chezgoulet/lilim/blob/([^"#?]+)')
     if args.app_repo:
         for remainder in sorted(set(blob.findall(page))):
             parts = remainder.split("/")
