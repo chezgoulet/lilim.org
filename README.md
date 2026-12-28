@@ -30,16 +30,17 @@ assets/fonts/              Archivo Black, Inter, IBM Plex Mono (all SIL OFL 1.1)
 dist/                      output; generated, never committed
 ```
 
-`assets/screens/` no longer exists: screenshots come from the app's
-`fastlane/metadata/android/en-US/images/phoneScreenshots/` at the tag, so there
-is no second copy to fall out of date.
+`assets/screens/` does not exist: screenshots are read from the app's
+`fastlane/metadata/android/en-US/images/phoneScreenshots/` on `main`, so the
+page carries the current UI rather than the screenshots frozen in the last
+release tag. Every other fact still comes from the tag.
 
 ## Building it locally
 
 ```sh
 pip install -r build/requirements.txt
 git -C ../lilim fetch --tags
-python3 build/generate.py --app-repo ../lilim --ref v0.1.13 --out dist
+python3 build/generate.py --app-repo ../lilim --ref v0.1.13 --screenshots-ref main --out dist
 python3 build/linkcheck.py dist --app-repo ../lilim --ref v0.1.13 --offline
 ```
 

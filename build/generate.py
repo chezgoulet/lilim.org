@@ -520,13 +520,14 @@ def build_data(args) -> dict:
     og_description = next((p.strip() for p in full.split("\n\n") if p.strip()), tagline)
 
     # ---- screenshots ------------------------------------------------------
+    shot_repo = AppRepo(args.app_repo, args.screenshots_ref) if args.screenshots_ref else repo
     shot_dir = "fastlane/metadata/android/en-US/images/phoneScreenshots"
-    shot_names = [n for n in repo.ls(shot_dir) if n.lower().endswith(".png")]
+    shot_names = [n for n in shot_repo.ls(shot_dir) if n.lower().endswith(".png")]
     if not shot_names:
         raise Fail(f"{shot_dir} has no screenshots to publish")
     screenshots = []
     for name in sorted(shot_names):
-        data = repo.read_bytes(f"{shot_dir}/{name}")
+        data = shot_repo.read_bytes(f"{shot_dir}/{name}")
         try:
             width, height = png_size(data)
         except Fail:
@@ -667,7 +668,7 @@ def build_data(args) -> dict:
             "obtainium_url": f"obtainium://add/https://github.com/{APP_REPO}",
         },
         "release": {
-            "name": release.get("name") or f"Lilim AI {version}",
+            "name": legacy_brand(release.get("name") or f"Lilim AI {version}"),
             "published_iso": published_iso,
             "published": published_date,
             "apk_name": apk["name"],
@@ -730,9 +731,9 @@ def build_data(args) -> dict:
 
 
 SCREENSHOT_ALT = {
-    "01.png": "Serve screen: throughput, uptime, endpoint and thermals",
-    "02.png": "Model picker: families, sizes, measured rates and context",
-    "03.png": "Settings: device, performance profile and tuning",
+    "01.png": "Setup screen: reachability, node name and model choice before the first serve",
+    "02.png": "Models screen: measured families, sizes and decode rates for this phone",
+    "03.png": "Settings screen: detected device, engine build and performance profile",
 }
 
 
@@ -832,6 +833,8 @@ def main() -> int:
                         help="checkout of chezgoulet/lilim")
     parser.add_argument("--ref", required=True,
                         help="tag (or ref) to describe; v0.1.12, or a branch while testing")
+    parser.add_argument("--screenshots-ref", default=None,
+                        help="ref to read the current store screenshots from (default: --ref)")
     parser.add_argument("--out", default="dist", type=Path)
     parser.add_argument("--template", default="template/index.html")
     parser.add_argument("--release-json", type=Path, default=None,
