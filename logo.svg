@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lilim AI">
+  <!-- The BENCH mark: three open squares joined by right-angle traces, dot at centre.
+       Square plate, no radius — the icon is the same drawing as the header mark. -->
+  <rect width="120" height="120" fill="#08070A"/>
+  <g fill="none" stroke="#FFF7F0" stroke-width="6.5" stroke-linejoin="miter">
+    <rect x="12" y="12" width="30" height="30"/>
+    <rect x="78" y="78" width="30" height="30"/>
+    <rect x="78" y="12" width="30" height="30"/>
+    <path d="M42 27h36M27 42v51h51"/>
+  </g>
+  <circle cx="60" cy="60" r="6" fill="#FFF7F0"/>
+</svg>

@@ -1,0 +1,266 @@
+{
+  "app": {
+    "version": "0.3.0",
+    "version_code": 23,
+    "tag": "v0.3.0",
+    "repo": "chezgoulet/lilim",
+    "min_sdk": 29,
+    "android_min": "10",
+    "abi": "arm64-v8a",
+    "abi_short": "64-bit",
+    "license": "Apache-2.0",
+    "doc_base": "https://github.com/chezgoulet/lilim/blob/v0.3.0",
+    "releases_url": "https://github.com/chezgoulet/lilim/releases/tag/v0.3.0",
+    "source_url": "https://github.com/chezgoulet/lilim",
+    "obtainium_url": "obtainium://add/https://github.com/chezgoulet/lilim"
+  },
+  "release": {
+    "name": "Lilim AI 0.3.0",
+    "published_iso": "2026-12-19T18:21:38Z",
+    "published": "2026-12-19",
+    "apk_name": "phonon-0.3.0-23-arm64-v8a.apk",
+    "apk_url": "https://github.com/chezgoulet/lilim/releases/download/v0.3.0/phonon-0.3.0-23-arm64-v8a.apk",
+    "apk_bytes": 39216403,
+    "apk_size": "39.2 MB",
+    "sha256": "5f4cfd12268179e6ba48223c5b2f609d46c7ce04f4cd34f10a30a0cd1728daeb",
+    "has_checksum": true
+  },
+  "requirements": {
+    "min_ram": "8 GB",
+    "min_ram_tier": "S"
+  },
+  "models": {
+    "count": 8,
+    "families": 5,
+    "family_labels": [
+      "Qwen3.5",
+      "Gemma 4",
+      "MiniCPM5",
+      "Granite",
+      "Nemotron"
+    ],
+    "size_min": "1.28 GB",
+    "size_max": "5.68 GB",
+    "measured_count": 7,
+    "table": [
+      {
+        "name": "Qwen3.5-2B",
+        "family": "Qwen3.5",
+        "quant": "Q4_K_M",
+        "context": "32K",
+        "size": "1.28 GB",
+        "decode": "9.20 / 8.84 tok/s",
+        "tier": "8 GB",
+        "multimodal": false,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "agent work: the fastest measured model, and the default",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "Qwen3.5-4B",
+        "family": "Qwen3.5",
+        "quant": "Q4_K_M",
+        "context": "16K",
+        "size": "2.74 GB",
+        "decode": "4.13 / 3.94 tok/s",
+        "tier": "8 GB",
+        "multimodal": false,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "better answers when speed matters less",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "Qwen3.5-9B",
+        "family": "Qwen3.5",
+        "quant": "Q4_K_M",
+        "context": "48K",
+        "size": "5.68 GB",
+        "decode": null,
+        "tier": "16 GB",
+        "multimodal": false,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "12-16 GB phones only; unmeasured here",
+        "measured_on": ""
+      },
+      {
+        "name": "Gemma 4 E2B",
+        "family": "Gemma 4",
+        "quant": "Q4_0",
+        "context": "16K",
+        "size": "2.84 GB",
+        "decode": "7.05 / 6.74 tok/s",
+        "tier": "8 GB",
+        "multimodal": true,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "chat and images, at about two tok/s less than Qwen",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "Gemma 4 E4B",
+        "family": "Gemma 4",
+        "quant": "Q4_0",
+        "context": "16K",
+        "size": "4.59 GB",
+        "decode": "4.12 / 3.85 tok/s",
+        "tier": "8 GB",
+        "multimodal": true,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "larger Gemma; runs on 8 GB at 16K",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "MiniCPM5-2B",
+        "family": "MiniCPM5",
+        "quant": "Q4_K_M",
+        "context": "32K",
+        "size": "1.56 GB",
+        "decode": "6.82 / 6.57 tok/s",
+        "tier": "8 GB",
+        "multimodal": false,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "tool use per gigabyte, if its agent behaviour holds up",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "Granite 4.2 3B",
+        "family": "Granite",
+        "quant": "Q4_K_M",
+        "context": "32K",
+        "size": "2.24 GB",
+        "decode": "4.41 / 4.39 tok/s",
+        "tier": "8 GB",
+        "multimodal": false,
+        "license": "Apache-2.0",
+        "osi": true,
+        "job_fit": "tool calling on IBM's line; about half Qwen's speed",
+        "measured_on": "Pixel 7"
+      },
+      {
+        "name": "Nemotron 3 Nano 4B",
+        "family": "Nemotron",
+        "quant": "Q4_K_M",
+        "context": "32K",
+        "size": "2.84 GB",
+        "decode": "3.57 / 3.46 tok/s",
+        "tier": "8 GB",
+        "multimodal": false,
+        "license": "NVIDIA Open Model License",
+        "osi": false,
+        "job_fit": "slowest measured; offered for completeness",
+        "measured_on": "Pixel 7"
+      }
+    ]
+  },
+  "headline": {
+    "kind": "agent_turn",
+    "value": 29.0,
+    "unit": "s",
+    "label": "agent-turn time",
+    "sentence": "An agent turn in 29 s on a Google Pixel 7",
+    "note": "One agent-shaped request \u2014 a system prompt and tool schemas of about 2,800 tokens, plus 128 generated tokens \u2014 through the app's own /v1.",
+    "provenance": "Google Pixel 7 (measured with v0.1.14, not this build, 2026-10-19)",
+    "device": "Google Pixel 7"
+  },
+  "sustained": {
+    "value": 10.54,
+    "device": "Google Pixel 7",
+    "provenance": "Google Pixel 7 (measured with v0.1.14, not this build, 2026-10-19)"
+  },
+  "devices": {
+    "supported": [
+      {
+        "file": "panther.yaml",
+        "device": "Google Pixel 7",
+        "codename": "panther",
+        "soc": "Google Tensor G2",
+        "ram_gb": 8,
+        "android": 17,
+        "status": "supported",
+        "model": "Qwen3.5-2B-Q4_K_M",
+        "context": 32768,
+        "threads": 2,
+        "measured": {
+          "prefill_tps": 84.5,
+          "decode_tps": 14.01,
+          "ttft_s": 26.6,
+          "agent_turn_s": 29.0,
+          "after_5min_tps": 14.33,
+          "after_15min_tps": 10.54,
+          "peak_mem_mb": 2667,
+          "battery_temp_c": 33.2,
+          "watts": null,
+          "app_version": "0.1.14",
+          "measured_date": "2026-10-19",
+          "measured_on": "Google Pixel 7"
+        }
+      }
+    ],
+    "candidate": []
+  },
+  "cost": null,
+  "changelog": [
+    {
+      "version_code": 23,
+      "text": "This release moves the Android build to Kotlin 2.5, AGP 9.5, Gradle 9.9 and Compose BOM 2026.12, pins the llama.cpp engine to e9be3d8 with -fit off, and builds with stable NDK r30. The node now advertises model capabilities, exposes Prometheus metrics at /metrics, reports queue depth and Retry-After when busy, and adds Test this node. The CORE mark gains a mark-cost A/B with a debug-only setting, and upgrades show a one-time update banner."
+    },
+    {
+      "version_code": 22,
+      "text": "Fixes the launcher icon. 0.2.1 shipped a different mark \u2014 three squares in the wrong arrangement with a square node \u2014 while the app itself drew the BENCH mark. The icon is now generated from the same coordinates as the logo: open square, round lamp, on the CORE ground."
+    },
+    {
+      "version_code": 21,
+      "text": "Fixes an update-path hang. A server started by the previous build survives the\nupdate, keeps the backend port, and the new process could not start its own \u2014\nthe screen sat on STARTING indefinitely. The supervisor now reaps a server it\ndid not start before launching."
+    }
+  ],
+  "quickstart": {
+    "opencode": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"model\": \"phone/gemma-4-e2b\",\n  \"small_model\": \"phone/gemma-4-e2b\",\n  \"default_agent\": \"phone-coder\",\n  \"autoupdate\": false,\n  \"share\": \"disabled\",\n  \"provider\": {\n    \"litellm\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"name\": \"Phone pool (LiteLLM)\",\n      \"options\": {\n        \"baseURL\": \"http://litellm.lan:4000/v1\",\n        \"apiKey\": \"{env:LITELLM_KEY}\",\n        \"timeout\": 1800000,\n        \"headerTimeout\": 900000,\n        \"chunkTimeout\": 600000\n      },\n      \"models\": {\n        \"phone-a\": {\n          \"name\": \"Pixel 7 #1 (pinned)\",\n          \"tool_call\": true,\n          \"reasoning\": false,\n          \"limit\": {\n            \"context\": 32768,\n            \"output\": 2048\n          }\n        },\n        \"phone-b\": {\n          \"name\": \"Pixel 7 #2 (pinned)\",\n          \"tool_call\": true,\n          \"reasoning\": false,\n          \"limit\": {\n            \"context\": 32768,\n            \"output\": 2048\n          }\n        },\n        \"gemma-4-e2b\": {\n          \"name\": \"Phone pool (any)\",\n          \"tool_call\": true,\n          \"reasoning\": false,\n          \"limit\": {\n            \"context\": 32768,\n            \"output\": 2048\n          }\n        }\n      }\n    },\n    \"phone\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"name\": \"Phone (LAN llama.cpp)\",\n      \"options\": {\n        \"baseURL\": \"http://phone.lan:8080/v1\",\n        \"apiKey\": \"{env:PHONE_KEY}\",\n        \"timeout\": 1800000,\n        \"headerTimeout\": 900000,\n        \"chunkTimeout\": 600000\n      },\n      \"models\": {\n        \"gemma-4-e2b\": {\n          \"name\": \"Gemma 4 E2B (phone)\",\n          \"tool_call\": true,\n          \"reasoning\": false,\n          \"limit\": {\n            \"context\": 32768,\n            \"output\": 2048\n          }\n        }\n      }\n    }\n  },\n  \"permission\": {\n    \"*\": \"allow\",\n    \"external_directory\": \"deny\",\n    \"webfetch\": \"deny\"\n  },\n  \"tools\": {\n    \"webfetch\": false,\n    \"task\": false,\n    \"skill\": false,\n    \"todowrite\": false,\n    \"glob\": false,\n    \"grep\": false\n  },\n  \"agent\": {\n    \"phone-coder\": {\n      \"description\": \"Small mechanical coding tasks on a slow local model\",\n      \"model\": \"phone/gemma-4-e2b\",\n      \"prompt\": \"You are a careful, slow coding worker. You receive one small task. Do exactly that task and nothing else.\\n\\nRules:\\n- Read only the files you need. Do not explore the repository.\\n- Change as few files as possible; one file is the normal case.\\n- Do not refactor, rename broadly, reformat, or 'improve' unrelated code.\\n- To search, use bash: `grep -rn \\\"pattern\\\" .` or `find . -name \\\"*.py\\\"`.\\n- Do not run git. The runner handles branches and commits.\\n- Run the check command the task gives you.\\n- If the check fails, fix your change if the cause is obvious; otherwise stop and say what failed.\\n- When the task is complete, reply with one short paragraph: what you changed, and the check result.\",\n      \"tools\": {\n        \"webfetch\": false,\n        \"task\": false,\n        \"skill\": false,\n        \"todowrite\": false,\n        \"glob\": false,\n        \"grep\": false\n      }\n    }\n  }\n}",
+    "litellm": "# LiteLLM gateway for the phone lane.\n#\n# Template: YAML-valid and used for the two-phone bring-up. Re-check the\n# `router_settings` keys against the installed LiteLLM on upgrade \u2014 some have\n# moved between releases.\n#\n# Two naming layers, deliberately:\n#   phone-a / phone-b : pinned, one deployment each. Use these for agent tasks\n#                       so every turn hits the same llama-server KV cache.\n#   qwen3.5-2b        : pooled, both deployments. Use for one-shot calls that\n#                       have no prefix worth preserving.\n#\n# The same endpoint appears twice (pinned and pooled). That is intentional:\n# model_name is the routing group, litellm_params is the deployment.\n\nmodel_list:\n  # ---- Pixel 7 #1 -------------------------------------------------------\n  - model_name: phone-a\n    litellm_params:\n      model: openai/qwen3.5-2b\n      api_base: http://phone-a.lan:8080/v1\n      api_key: os.environ/PHONE_A_KEY\n      timeout: 1800\n      stream_timeout: 1800\n      max_retries: 0\n\n  - model_name: gemma-4-e2b\n    litellm_params:\n      model: openai/qwen3.5-2b\n      api_base: http://phone-a.lan:8080/v1\n      api_key: os.environ/PHONE_A_KEY\n      timeout: 1800\n      stream_timeout: 1800\n      max_retries: 0\n\n  # ---- Pixel 7 #2 -------------------------------------------------------\n  - model_name: phone-b\n    litellm_params:\n      model: openai/qwen3.5-2b\n      api_base: http://phone-b.lan:8080/v1\n      api_key: os.environ/PHONE_B_KEY\n      timeout: 1800\n      stream_timeout: 1800\n      max_retries: 0\n\n  - model_name: gemma-4-e2b\n    litellm_params:\n      model: openai/qwen3.5-2b\n      api_base: http://phone-b.lan:8080/v1\n      api_key: os.environ/PHONE_B_KEY\n      timeout: 1800\n      stream_timeout: 1800\n      max_retries: 0\n\nrouter_settings:\n  routing_strategy: least-busy\n  # A phone takes minutes to first token and can spend half an hour on a task.\n  # Cloud-shaped defaults would abort healthy requests and cool the phone down.\n  timeout: 1800\n  num_retries: 0\n  allowed_fails: 5\n  cooldown_time: 60\n\n  # Sticky routing, if the client ever sends a session id\n  # (x-litellm-session-id, or metadata.session_id in the body).\n  # opencode does not send one by default, which is why the runner pins.\n  optional_pre_call_checks: [\"session_affinity\"]\n  deployment_affinity_ttl_seconds: 3600\n\nlitellm_settings:\n  # This template deliberately configures no background health checks. A phone\n  # busy generating has no spare slot to answer a probe, so a completions-based\n  # check reports a healthy node as dead and takes it out of rotation. Leave the\n  # proxy's checks off until there is a cheap, non-completion probe wired to\n  # llama-server's /health.\n  request_timeout: 1800\n  drop_params: true\n"
+  },
+  "evidence": {
+    "performance": "https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/performance.md",
+    "sustained": "https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/sustained-load.md",
+    "models": "https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/models.md",
+    "benchmark": "https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/benchmark.md",
+    "battery": "https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/battery.md"
+  },
+  "meta": {
+    "tagline": "Run a local llama.cpp inference server on spare Android phones",
+    "og_description": "Lilim AI turns a spare Android phone into a private, local inference server.",
+    "description": "Lilim AI serves an OpenAI-compatible API from an Android phone. 0.3.0, 39.2 MB, Android 10+."
+  },
+  "screenshots": [
+    {
+      "name": "01.png",
+      "href": "/assets/screens/01.png",
+      "width": 1080,
+      "height": 2400,
+      "alt": "Setup screen: reachability, node name and model choice before the first serve"
+    },
+    {
+      "name": "02.png",
+      "href": "/assets/screens/02.png",
+      "width": 1080,
+      "height": 2400,
+      "alt": "Models screen: measured families, sizes and decode rates for this phone"
+    },
+    {
+      "name": "03.png",
+      "href": "/assets/screens/03.png",
+      "width": 1080,
+      "height": 2400,
+      "alt": "Settings screen: detected device, engine build and performance profile"
+    }
+  ],
+  "site": {
+    "url": "https://lilim.org/",
+    "lastmod": "2026-12-19",
+    "electricity_rate": 0.15,
+    "generated_at": "2027-01-02T16:24:15Z"
+  }
+}

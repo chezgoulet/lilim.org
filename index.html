@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lilim AI 0.3.0 — turn an old phone into an AI server</title>
+<meta name="description" content="Lilim AI serves an OpenAI-compatible API from an Android phone. 0.3.0, 39.2 MB, Android 10+.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#08070A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF8F2" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://lilim.org/">
+<meta property="og:title" content="Lilim AI 0.3.0 — turn an old phone into an AI server">
+<meta property="og:description" content="Lilim AI turns a spare Android phone into a private, local inference server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lilim.org/">
+<meta property="og:image" content="https://lilim.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lilim AI 0.3.0 — turn an old phone into an AI server">
+<meta name="twitter:description" content="Lilim AI turns a spare Android phone into a private, local inference server.">
+<meta name="twitter:image" content="https://lilim.org/og.png">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Resolve the theme before first paint: a stored choice wins, otherwise the
+   system preference does. --ground is set on <html>, so there is no flash. */
+(function () {
+  var root = document.documentElement;
+  var mq = matchMedia('(prefers-color-scheme: light)');
+  function stored() {
+    try { return localStorage.getItem('lilim-theme'); } catch (e) { return null; }
+  }
+  function apply(mode) {
+    root.setAttribute('data-theme', mode);
+    window.dispatchEvent(new Event('lilim:theme'));
+  }
+  var s = stored();
+  apply(s === 'light' || s === 'dark' ? s : (mq.matches ? 'light' : 'dark'));
+  function follow(e) {
+    var now = stored();
+    if (now !== 'light' && now !== 'dark') apply(e.matches ? 'light' : 'dark');
+  }
+  if (mq.addEventListener) mq.addEventListener('change', follow);
+  else if (mq.addListener) mq.addListener(follow);
+  window.lilimTheme = {
+    choose: function (mode) {
+      apply(mode);
+      try { localStorage.setItem('lilim-theme', mode); } catch (e) {}
+    }
+  };
+})();
+</script>
+<style>
+  /* CORE — the Lilim AI identity: a thermal readout, not a dashboard.
+     Hard edges and 2px rules, condensed display type, colour carrying the
+     reading. Three faces, all self-hosted from /assets/fonts (SIL OFL 1.1):
+     Archivo Black for display, Inter for body, IBM Plex Mono for numbers and
+     micro-labels. */
+  @font-face{font-family:"Archivo Black";src:url("/assets/fonts/archivo-black-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Inter";src:url("/assets/fonts/inter-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Inter";src:url("/assets/fonts/inter-latin.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+  @font-face{font-family:"IBM Plex Mono";src:url("/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"IBM Plex Mono";src:url("/assets/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+
+  :root{
+    /* dark is the default ground */
+    --ground:#08070A; --surface:#121016; --surface-high:#1B1620;
+    --ink:#FFF7F0; --dim:#A79AA6; --rule:#241F2B;
+    --primary:#FFD166; --on-primary:#08070A;
+    --accent:#C2185B; --on-accent:#FFF7F0;
+    --band-1:#3B1F6E; --band-2:#C2185B; --band-3:#FF6B00; --band-4:#FFD166;
+    --display:"Archivo Black","Arial Black",system-ui,sans-serif;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --line:2px; --gutter:clamp(16px,4vw,40px); --maxw:1160px;
+    --pad:max(var(--gutter),calc((100% - var(--maxw)) / 2));
+    color-scheme:dark;
+  }
+  /* Light, when the reader's system asks for it and has not chosen a side. */
+  @media(prefers-color-scheme:light){
+    :root:not([data-theme="dark"]){
+      --ground:#FFF8F2; --surface:#FFFFFF; --surface-high:#F6ECE4;
+      --ink:#1A1210; --dim:#6F5F58; --rule:#EADDD4;
+      --primary:#C2185B; --on-primary:#FFF8F2;
+      --accent:#EF6C00; --on-accent:#FFF8F2;
+      --band-1:#6C4AE8; --band-2:#D81B60; --band-3:#EF6C00; --band-4:#FFC043;
+      color-scheme:light;
+    }
+  }
+  /* Light, when the toggle (or a stored choice) says so. */
+  :root[data-theme="light"]{
+    --ground:#FFF8F2; --surface:#FFFFFF; --surface-high:#F6ECE4;
+    --ink:#1A1210; --dim:#6F5F58; --rule:#EADDD4;
+    --primary:#C2185B; --on-primary:#FFF8F2;
+    --accent:#EF6C00; --on-accent:#FFF8F2;
+    --band-1:#6C4AE8; --band-2:#D81B60; --band-3:#EF6C00; --band-4:#FFC043;
+    color-scheme:light;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:88px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--ground);color:var(--ink);font:400 16.5px/1.65 var(--body);
+       -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  ::selection{background:var(--primary);color:var(--on-primary)}
+  img{max-width:100%;height:auto;display:block}
+  a{color:var(--primary);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+  a:hover{color:var(--ink);text-decoration-color:var(--primary)}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  p{margin:0 0 14px}
+  b,strong{font-weight:600}
+  code{font:.86em/1.5 var(--mono);color:var(--ink);background:var(--surface-high);
+       border:2px solid var(--rule);padding:.05em .34em;word-break:break-word}
+  .accent{color:var(--primary)}
+  .skip{position:absolute;left:-9999px;top:8px;z-index:30;background:var(--surface);color:var(--ink);
+        border:2px solid var(--ink);padding:10px 16px;font:500 .74rem/1 var(--mono);
+        letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+  .skip:focus{left:8px}
+
+  /* ---------- header ---------- */
+  .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+       gap:16px;padding:9px var(--pad);background:var(--ground);
+       border-bottom:var(--line) solid var(--rule)}
+  @supports (background:color-mix(in srgb,red 50%,blue)){
+    .nav{background:color-mix(in srgb,var(--ground) 93%,transparent);
+         backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  }
+  .brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none}
+  .brand:hover{color:var(--ink)}
+  .brand .mark{width:30px;height:30px;flex:none;color:var(--ink);display:block}
+  .brand span{font:400 1.04rem/1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+  .tools{display:flex;align-items:center;gap:10px;min-width:0}
+  .nav ul{list-style:none;display:flex;align-items:center;gap:2px;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
+  .nav a:not(.brand){display:block;padding:10px 11px;color:var(--dim);text-decoration:none;
+       font:500 .71rem/1 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+  .nav a:not(.brand):hover{color:var(--ink);box-shadow:inset 0 -2px 0 var(--primary)}
+  .nav a.gh{color:var(--ink);border:2px solid var(--dim)}
+  .nav a.gh:hover{color:var(--primary);border-color:var(--primary);box-shadow:none}
+  .nav a:focus-visible{outline-offset:4px}
+  .theme{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;
+         min-width:44px;height:44px;padding:0 9px;border:2px solid var(--dim);
+         background:transparent;color:var(--ink);cursor:pointer}
+  .theme:hover{border-color:var(--primary);color:var(--primary)}
+  .theme svg{width:16px;height:16px;display:block;flex:none}
+  .theme-label{font:500 .63rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+  @media(max-width:640px){.theme{padding:0}.theme-label{display:none}}
+  .theme .i-sun{display:none}
+  :root[data-theme="light"] .theme .i-sun{display:block}
+  :root[data-theme="light"] .theme .i-moon{display:none}
+  @media(prefers-color-scheme:light){
+    :root:not([data-theme]) .theme .i-sun{display:block}
+    :root:not([data-theme]) .theme .i-moon{display:none}
+  }
+  @media(max-width:900px){.nav li.opt{display:none}}
+  @media(max-width:520px){.nav a:not(.brand){padding:10px 8px}.brand .mark{width:26px;height:26px}}
+
+  /* ---------- the band strip: the brand, not a reading ---------- */
+  .bands{display:grid;grid-template-columns:repeat(4,1fr);height:clamp(8px,1.4vw,14px)}
+  .bands i{display:block}
+  .bands i:nth-child(1){background:var(--band-1)}
+  .bands i:nth-child(2){background:var(--band-2)}
+  .bands i:nth-child(3){background:var(--band-3)}
+  .bands i:nth-child(4){background:var(--band-4)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:clamp(34px,5.5vw,68px) var(--pad) clamp(40px,6vw,72px)}
+  .hero-grid{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);
+             gap:clamp(26px,4vw,54px);align-items:center}
+  .art{position:relative;width:100%;max-width:400px;margin-left:auto;aspect-ratio:1/1;
+       border:2px solid var(--ink);background:var(--surface);display:grid;place-items:center}
+  .art::after{content:"";position:absolute;inset:10px;border:1px solid var(--rule);pointer-events:none}
+  .art svg{width:62%;height:62%;display:block;color:var(--ink)}
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:24px}
+    .art{order:-1;max-width:168px;margin:0 auto}
+  }
+  .pills{margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}
+  .pill{display:inline-block;padding:6px 10px;border:2px solid var(--rule);color:var(--dim);
+        font:500 .67rem/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+  .pill.beta{color:var(--primary);border-color:var(--primary)}
+  h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+  h1{font-size:clamp(2.1rem,6.2vw,4rem);line-height:.95;letter-spacing:-.025em;
+     text-transform:uppercase;text-wrap:balance;max-width:15ch}
+  .lead{font-size:clamp(1rem,1.6vw,1.12rem);margin:22px 0 0;max-width:600px;color:var(--ink)}
+  .get{margin-top:26px;max-width:600px;background:var(--surface);border:2px solid var(--ink);padding:20px 22px}
+  .get-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  .button{display:inline-flex;flex-direction:column;gap:3px;padding:13px 20px;
+          background:var(--primary);color:var(--on-primary);border:2px solid var(--primary);text-decoration:none}
+  .button b{font:400 1rem/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+  .button small{font:500 .71rem/1.25 var(--mono);letter-spacing:.05em;opacity:.88}
+  .button:hover,.button:focus-visible{background:transparent;color:var(--primary);text-decoration:none}
+  .badge-link{display:inline-block;text-decoration:none}
+  .badge-link img{height:58px;width:auto;border:2px solid var(--rule)}
+  .fine{color:var(--dim);font-size:.9rem;margin:14px 0 0}
+  .fine b{color:var(--ink);font-weight:600}
+  .sum{font:400 .74rem/1.6 var(--mono);color:var(--dim);margin:10px 0 0;word-break:break-all}
+  .sum code{background:none;border:0;padding:0;color:var(--dim);font-size:1em}
+
+  /* ---------- at a glance ---------- */
+  .glance{list-style:none;margin:0;padding:0 var(--pad);display:grid;gap:12px;
+          grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .glance li{background:var(--surface);border:2px solid var(--rule);padding:16px 18px 18px}
+  .glance b{display:block;font:400 clamp(1.32rem,2.1vw,1.65rem)/1.05 var(--display);
+            color:var(--primary);letter-spacing:-.01em}
+  .glance span{display:block;color:var(--dim);font-size:.84rem;line-height:1.45;margin-top:8px}
+
+  /* ---------- sections ---------- */
+  .band{padding:clamp(52px,7.5vw,92px) var(--pad);border-top:2px solid var(--rule)}
+  .glance + .band{border-top:0}
+  .wrap{max-width:var(--maxw);margin:0 auto}
+  .kicker{margin:0 0 14px;display:flex;align-items:center;gap:10px;color:var(--primary);
+          font:500 .7rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase}
+  .kicker::before{content:"";width:10px;height:10px;background:var(--primary);flex:none}
+  h2{font-size:clamp(1.7rem,3.9vw,2.6rem);line-height:1;letter-spacing:-.02em;max-width:900px;text-wrap:balance}
+  h3{font-size:1rem;line-height:1.2;letter-spacing:0;text-transform:uppercase}
+  h3.sub{margin:52px 0 0;font-size:clamp(1.2rem,2.2vw,1.6rem)}
+  .intro{color:var(--dim);font-size:1.02rem;max-width:760px;margin:18px 0 0}
+  .intro b{color:var(--ink);font-weight:600}
+  .prov{font:400 .75rem/1.7 var(--mono);color:var(--dim);margin:16px 0 0;max-width:900px}
+  .prov a{color:var(--dim);text-decoration-color:var(--rule)}
+  .prov a:hover{color:var(--primary);text-decoration-color:var(--primary)}
+
+  .cards{display:grid;gap:14px;margin-top:32px}
+  .cards.three{grid-template-columns:repeat(auto-fit,minmax(248px,1fr))}
+  .cards.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--surface);border:2px solid var(--rule);padding:22px 24px}
+  .card p{color:var(--dim);margin:10px 0 0}
+  .card.good{border-top:6px solid var(--primary)}
+  .card.good h3{color:var(--primary)}
+  .card.bad{border-top:6px solid var(--accent)}
+  .card.bad h3{color:var(--ink)}
+  .tag{display:inline-block;vertical-align:middle;padding:3px 7px;border:2px solid var(--rule);
+       white-space:nowrap;color:var(--ink);
+       font:500 .61rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .tag.ok{color:var(--primary);border-color:var(--primary)}
+  .tag.warn{color:var(--ink);border-color:var(--accent)}
+  .tag.cyan{color:var(--ink);border-color:var(--primary)}
+
+  /* ---------- the number ---------- */
+  .speed{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:14px;margin-top:32px}
+  @media(max-width:820px){.speed{grid-template-columns:1fr}}
+  .big-num{font:400 clamp(3.5rem,10vw,6.4rem)/.86 var(--display);color:var(--primary);
+           letter-spacing:-.035em;margin:0;font-variant-numeric:tabular-nums}
+  .big-num small{font:500 .29em/1 var(--mono);color:var(--dim);letter-spacing:.02em;
+                 margin-left:.2em;vertical-align:baseline}
+  .card .lede{color:var(--ink);font-size:1.04rem;margin-top:16px}
+  .ticks{list-style:none;padding:0;margin:0;display:grid;gap:15px}
+  .ticks li{padding-left:26px;position:relative;color:var(--dim)}
+  .ticks li::before{content:"";position:absolute;left:0;top:.44em;width:8px;height:8px;background:var(--primary)}
+  .ticks b{color:var(--ink);font-weight:600}
+
+  /* ---------- tables: stacked cards on a phone ---------- */
+  .table-card{margin-top:32px;background:var(--surface);border:2px solid var(--rule);
+              padding:4px 20px 8px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  caption{text-align:left;padding:16px 0 12px;color:var(--primary);
+          font:500 .69rem/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+  th,td{text-align:left;padding:13px 12px;border-bottom:2px solid var(--rule);vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  th{color:var(--dim);font:500 .65rem/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+     border-bottom-color:var(--dim)}
+  td.num{font-family:var(--mono);font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td .name{font-weight:600}
+  td .note{display:block;color:var(--dim);font-size:.86rem;margin-top:4px}
+  td .tag{margin-left:6px}
+  @media(max-width:760px){
+    .table-card{padding:2px 16px;overflow:visible}
+    table,tbody,tr,td,caption{display:block;width:100%}
+    thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    tr{padding:14px 0;border-bottom:2px solid var(--rule)}
+    tbody tr:last-child{border-bottom:0}
+    td{border:0;padding:4px 0;display:flex;gap:14px;justify-content:space-between;white-space:normal}
+    td.num{white-space:normal;text-align:right}
+    td::before{content:attr(data-label);flex:none;color:var(--dim);
+               font:500 .63rem/1.9 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+    td.lead-cell{display:block;padding-bottom:8px}
+    td.lead-cell::before{content:none}
+    td > :not(.note){text-align:right}
+  }
+  dl.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:20px 0 0}
+  dl.terms div{border:2px solid var(--rule);padding:14px 16px}
+  dl.terms dt{font:400 .92rem/1.2 var(--display);letter-spacing:.01em;color:var(--ink);text-transform:uppercase}
+  dl.terms dd{margin:7px 0 0;color:var(--dim);font-size:.9rem}
+
+  /* ---------- steps ---------- */
+  .steps{counter-reset:s;list-style:none;padding:0;margin:32px 0 0;display:grid;gap:14px;
+         grid-template-columns:repeat(auto-fit,minmax(238px,1fr))}
+  .steps li{counter-increment:s;position:relative;padding:20px 20px 20px 62px;
+            border:2px solid var(--rule);color:var(--dim)}
+  .steps li::before{content:counter(s);position:absolute;left:18px;top:17px;width:28px;height:28px;
+       display:grid;place-items:center;font:500 .9rem/1 var(--mono);
+       color:var(--on-primary);background:var(--primary)}
+  .steps b{display:block;color:var(--ink);font:400 .98rem/1.25 var(--display);
+           letter-spacing:.01em;text-transform:uppercase;margin-bottom:6px}
+
+  .notice{margin-top:28px;max-width:900px;padding:18px 22px;background:var(--surface);
+          border:2px solid var(--ink);border-left:8px solid var(--accent);color:var(--ink)}
+  .notice b{color:var(--ink);font:500 .76rem/1.35 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .notice p{margin:6px 0 0;color:var(--dim)}
+  .notice p:first-child{margin-top:0}
+  .notice p:first-child b{display:inline-block}
+
+  /* ---------- configs ---------- */
+  details{border:2px solid var(--rule);background:var(--surface);margin-top:12px}
+  details.first{margin-top:22px}
+  summary{cursor:pointer;padding:16px 22px;padding-right:52px;list-style:none;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:20px;top:12px;color:var(--primary);
+                 font:500 1.35rem/1.2 var(--mono)}
+  details[open] summary::after{content:"\2212"}
+  summary b{display:block;font:400 .98rem/1.3 var(--display);letter-spacing:.01em;text-transform:uppercase}
+  summary span{display:block;color:var(--dim);font-size:.9rem;margin-top:6px}
+  .code{position:relative;margin:0 14px 14px}
+  pre{margin:0;background:var(--surface-high);border:2px solid var(--rule);
+      padding:16px;overflow:auto;max-height:520px}
+  pre code{background:none;border:0;padding:0;font-size:.78rem;line-height:1.6;color:var(--ink);word-break:normal}
+  .copy{position:absolute;top:10px;right:10px;cursor:pointer;padding:6px 10px;
+        border:2px solid var(--dim);background:var(--surface);color:var(--ink);
+        font:500 .63rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .copy:hover{color:var(--primary);border-color:var(--primary)}
+
+  /* ---------- changelog ---------- */
+  .log{display:grid;gap:14px;margin-top:32px}
+  .log .card h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .log .card p{max-width:820px}
+  .log .card.current{border-color:var(--primary)}
+
+  /* ---------- screenshots ---------- */
+  .phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,36px);
+          margin:40px 0 0;padding:0;list-style:none}
+  .phone{margin:0}
+  .phone img{border:2px solid var(--rule);background:var(--surface);border-radius:0;box-shadow:none}
+  .phone figcaption{color:var(--dim);font-size:.88rem;text-align:center;margin-top:12px}
+  @media(max-width:700px){
+    .phones{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;
+            scroll-snap-type:x mandatory;padding-bottom:12px;
+            margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter)}
+    .phone{scroll-snap-align:center}
+  }
+
+  /* ---------- sources ---------- */
+  .src{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+  .src a{display:inline-block;padding:6px 10px;border:2px solid var(--dim);text-decoration:none;
+         color:var(--ink);font:400 .78rem/1.4 var(--mono)}
+  .src a:hover{border-color:var(--primary);color:var(--primary)}
+  .card .src{margin-top:14px}
+
+  /* ---------- footer ---------- */
+  .foot{border-top:2px solid var(--rule);padding:32px var(--pad) 52px;color:var(--dim);
+        font:400 .8rem/1.7 var(--mono)}
+  .foot .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+  .foot .grow{flex:1}
+  .foot a{color:var(--dim);text-decoration:none;border-bottom:2px solid transparent}
+  .foot a:hover{color:var(--primary);border-bottom-color:var(--primary)}
+  .brand.small span{font-size:.86rem}
+  .brand.small .mark{width:22px;height:22px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="Lilim AI home">
+    <svg class="mark" viewBox="0 0 118 118" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg>
+    <span>Lilim AI</span>
+  </a>
+  <div class="tools">
+    <nav aria-label="Primary">
+      <ul>
+        <li class="opt"><a href="#what">What</a></li>
+        <li class="opt"><a href="#speed">Speed</a></li>
+        <li class="opt"><a href="#phones">Phones</a></li>
+        <li class="opt"><a href="#models">Models</a></li>
+        <li class="opt"><a href="#setup">Set up</a></li>
+        <li class="opt"><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs">Docs</a></li>
+        <li><a class="gh" href="https://github.com/chezgoulet/lilim">GitHub</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+      <span class="theme-label" aria-hidden="true">Dark</span>
+    </button>
+  </div>
+</header>
+
+<div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-grid">
+    <div>
+      <p class="pills"><span class="pill beta">Early beta · 0.3.0</span><span class="pill">Open source</span><span class="pill">Android</span></p>
+      <h1 id="hero-title">Turn an old phone into an <span class="accent">AI&nbsp;server.</span></h1>
+      <p class="lead">
+        Lilim AI runs an AI language model on an Android phone. Other programs on your
+        home network can then use it, the same way they would use OpenAI's service — it
+        offers an <b>OpenAI-compatible API</b>. There's no cloud and no subscription, and
+        nothing leaves your house.
+      </p>
+      <div class="get" id="get">
+        <div class="get-row">
+          <a class="button" href="https://github.com/chezgoulet/lilim/releases/download/v0.3.0/phonon-0.3.0-23-arm64-v8a.apk">
+            <b>Download the APK</b>
+            <small>v0.3.0 · 39.2 MB · 2026-12-19</small>
+          </a>
+          <a class="badge-link" href="obtainium://add/https://github.com/chezgoulet/lilim" aria-label="Add Lilim AI to Obtainium">
+            <img src="/assets/badge_obtainium.png" alt="Get it on Obtainium" width="646" height="250">
+          </a>
+        </div>
+        <p class="fine"><b>Needs:</b> Android 10 or newer · 64-bit (arm64-v8a) · 8 GB of RAM for the small models</p>
+        <p class="fine">Obtainium installs the same APK and updates it when a new release comes out. That's the only reason it's here.</p>
+        <p class="sum">
+SHA-256 <code>5f4cfd12268179e6ba48223c5b2f609d46c7ce04f4cd34f10a30a0cd1728daeb</code>
+        </p>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 118 118" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg>
+    </div>
+  </div>
+</section>
+
+<ul class="glance" aria-label="At a glance">
+  <li><b>29.0 s</b><span>agent-turn time on a Google Pixel 7</span></li>
+  <li><b>8 models</b><span>from 5 families, 1.28 GB–5.68 GB each</span></li>
+  <li><b>Android 10+</b><span>on a 64-bit ARM processor</span></li>
+  <li><b>8 GB RAM</b><span>enough for the small models</span></li>
+</ul>
+
+<section id="what" class="band" aria-labelledby="what-title">
+  <div class="wrap">
+    <p class="kicker">What you get</p>
+    <h2 id="what-title">Your own AI endpoint, on a phone you already own.</h2>
+    <div class="cards three">
+      <article class="card">
+        <h3>Your own endpoint</h3>
+        <p>The phone gets one address on your network, locked with an API key. It handles
+          chat, streamed replies and tool calls, just like any OpenAI-style API.</p>
+      </article>
+      <article class="card">
+        <h3>The model you choose</h3>
+        <p>Pick from 5 model families (Qwen3.5, Gemma 4, MiniCPM5, Granite, Nemotron), 1.28 GB to 5.68 GB each.
+          The app downloads the model and checks that the file is correct before using it.</p>
+      </article>
+      <article class="card">
+        <h3>Works with your agents as-is</h3>
+        <p>Point any OpenAI-compatible tool at it — no code changes needed. Have two phones?
+          They can work on two tasks at the same time.</p>
+      </article>
+    </div>
+
+    <h3 class="sub">Is this for you?</h3>
+    <div class="cards two">
+      <article class="card good">
+        <h3>Good for</h3>
+        <p>Batches of agent work that run overnight. Private data that should stay in your
+          house. Tinkering with a phone you already have.</p>
+      </article>
+      <article class="card bad">
+        <h3>Not for</h3>
+        <p>Fast, back-and-forth chat, or models so big they need a graphics card (GPU). A phone
+          answers one request at a time, and it is not fast.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="speed" class="band" aria-labelledby="speed-title">
+  <div class="wrap">
+    <p class="kicker">Speed</p>
+    <h2 id="speed-title">Fast enough to leave running.</h2>
+    <div class="speed">
+      <article class="card">
+        <div class="big-num">29.0<small>s</small></div>
+        <p class="lede">An agent turn in 29 s on a Google Pixel 7.</p>
+        <p>One agent-shaped request — a system prompt and tool schemas of about 2,800 tokens, plus 128 generated tokens — through the app's own /v1.</p>
+        <p class="prov">Measured on Google Pixel 7 (measured with v0.1.14, not this build, 2026-10-19). <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/performance.md">docs/performance.md</a></p>
+      </article>
+      <article class="card">
+        <ul class="ticks">
+          <li><b>What “tok/s” means.</b> Tokens per second. A token is a word or a piece of a
+            word, so this is roughly how fast the reply gets written. “Decode” is the
+            writing step, after the model has read your prompt.</li>
+          <li><b>Over the long run: 10.54 tok/s.</b> That's the speed after fifteen
+            minutes of non-stop work on a Google Pixel 7. Use this number when you plan.
+            <span class="prov" style="display:block;margin-top:6px">Measured on Google Pixel 7 (measured with v0.1.14, not this build, 2026-10-19). <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/sustained-load.md">docs/sustained-load.md</a></span></li>
+          <li><b>Is that enough?</b> It's slower than a cloud service, but faster than waiting
+            on a person. For agent work that runs in the background, it's enough. And the only
+            extra cost is the power the phone uses.</li>
+        </ul>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<section id="phones" class="band" aria-labelledby="phones-title">
+  <div class="wrap">
+    <p class="kicker">Will my phone work?</p>
+    <h2 id="phones-title">Probably, if it's 64-bit and has the memory.</h2>
+    <p class="intro">
+      Any phone with <b>Android 10 or newer</b>, a <b>64-bit ARM processor (arm64-v8a)</b>
+      and at least <b>8 GB of RAM</b> for the small models should work. When the app
+      starts, it checks the phone's processor and memory and tells you what it found. If the
+      phone can't run a model, the app tells you why instead of just failing to start.
+    </p>
+    <div class="table-card">
+      <table>
+        <caption>Phones with published measurements</caption>
+        <thead>
+          <tr><th>Phone</th><th>RAM</th><th>Model</th><th>Speed</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lead-cell"><span class="name">Google Pixel 7</span><span class="note">Google Tensor G2</span></td>
+            <td class="num" data-label="RAM">8 GB</td>
+            <td data-label="Model"><span>Qwen3.5-2B-Q4_K_M</span></td>
+            <td class="num" data-label="Speed">14.01 tok/s</td>
+            <td data-label="Status"><span class="tag ok">supported</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="intro">A phone is marked <b>supported</b> only after it has passed a fifteen-minute non-stop
+      run. The rest are <b>candidates</b>, and they're labelled that way.</p>
+    <p class="prov">
+      Google Pixel 7: measured with v0.1.14, 2026-10-19. <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/devices/panther.yaml">devices/panther.yaml</a><br>
+    </p>
+  </div>
+</section>
+
+<section id="models" class="band" aria-labelledby="models-title">
+  <div class="wrap">
+    <p class="kicker">What it serves</p>
+    <h2 id="models-title">8 models to choose from.</h2>
+    <p class="intro">Each one is a different trade-off between speed, answer quality and memory.
+      The note under each name says what it's best at.</p>
+    <div class="table-card">
+      <table>
+        <caption>8 models, 5 families</caption>
+        <thead>
+          <tr><th>Model</th><th>Quant</th><th>Context</th><th>Download</th><th>Measured speed</th><th>Needs</th><th>Licence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lead-cell"><span class="name">Qwen3.5-2B</span><span class="note">agent work: the fastest measured model, and the default</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">32K</td>
+            <td class="num" data-label="Download">1.28 GB</td>
+            <td class="num" data-label="Speed"><span>9.20 / 8.84 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Qwen3.5-4B</span><span class="note">better answers when speed matters less</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">16K</td>
+            <td class="num" data-label="Download">2.74 GB</td>
+            <td class="num" data-label="Speed"><span>4.13 / 3.94 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Qwen3.5-9B</span><span class="note">12-16 GB phones only; unmeasured here</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">48K</td>
+            <td class="num" data-label="Download">5.68 GB</td>
+            <td class="num" data-label="Speed"><span>not measured</span></td>
+            <td class="num" data-label="Needs">16 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Gemma 4 E2B</span><span class="tag cyan">vision</span><span class="note">chat and images, at about two tok/s less than Qwen</span></td>
+            <td class="num" data-label="Quant">Q4_0</td>
+            <td class="num" data-label="Context">16K</td>
+            <td class="num" data-label="Download">2.84 GB</td>
+            <td class="num" data-label="Speed"><span>7.05 / 6.74 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Gemma 4 E4B</span><span class="tag cyan">vision</span><span class="note">larger Gemma; runs on 8 GB at 16K</span></td>
+            <td class="num" data-label="Quant">Q4_0</td>
+            <td class="num" data-label="Context">16K</td>
+            <td class="num" data-label="Download">4.59 GB</td>
+            <td class="num" data-label="Speed"><span>4.12 / 3.85 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">MiniCPM5-2B</span><span class="note">tool use per gigabyte, if its agent behaviour holds up</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">32K</td>
+            <td class="num" data-label="Download">1.56 GB</td>
+            <td class="num" data-label="Speed"><span>6.82 / 6.57 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Granite 4.2 3B</span><span class="note">tool calling on IBM's line; about half Qwen's speed</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">32K</td>
+            <td class="num" data-label="Download">2.24 GB</td>
+            <td class="num" data-label="Speed"><span>4.41 / 4.39 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>Apache-2.0</span></td>
+          </tr>
+          <tr>
+            <td class="lead-cell"><span class="name">Nemotron 3 Nano 4B</span><span class="note">slowest measured; offered for completeness</span></td>
+            <td class="num" data-label="Quant">Q4_K_M</td>
+            <td class="num" data-label="Context">32K</td>
+            <td class="num" data-label="Download">2.84 GB</td>
+            <td class="num" data-label="Speed"><span>3.57 / 3.46 tok/s<span class="note">Pixel 7</span></span></td>
+            <td class="num" data-label="Needs">8 GB RAM</td>
+            <td data-label="Licence"><span>NVIDIA Open Model License<span class="note">not OSI-approved</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <dl class="terms">
+      <div><dt>Quant</dt><dd>How the model was compressed to fit on a phone. More compression means a smaller file, at some cost to answer quality.</dd></div>
+      <div><dt>Context</dt><dd>How much text the model can keep in mind at once, counted in tokens (K = thousand).</dd></div>
+      <div><dt>Measured speed</dt><dd>Writing speed in tokens per second. Two numbers mean two separate test runs.</dd></div>
+      <div><dt>Vision</dt><dd>The model can look at images as well as read text.</dd></div>
+    </dl>
+    <p class="prov">Sizes, contexts, licences and speeds come from <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/app/app/src/main/assets/catalog.json">catalog.json</a> at the tag. The measured speeds are Pixel 7 runs; see <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/models.md">docs/models.md</a>.</p>
+  </div>
+</section>
+
+<section id="setup" class="band" aria-labelledby="setup-title">
+  <div class="wrap">
+    <p class="kicker">Set up</p>
+    <h2 id="setup-title">Three steps.</h2>
+    <ol class="steps">
+      <li><b>Install the app.</b> Download the APK <a href="#get">above</a>, or add the releases page to Obtainium.</li>
+      <li><b>Pick a model.</b> The app downloads it, checks its hash (a fingerprint that proves the file is intact), and starts serving it.</li>
+      <li><b>Point your agent at it.</b> Use <code>http://&lt;phone&gt;:8080/v1</code> with your key. Running more than one phone? Add LiteLLM in front.</li>
+    </ol>
+
+    <div class="notice">
+      <p><b>Your API key is sent unencrypted.</b></p>
+      <p>Lilim AI uses plain HTTP, not HTTPS. That means your key and everything you send cross
+        your network without encryption. Keep the phone on a network you trust, and never
+        open it up to the internet with port forwarding.</p>
+    </div>
+
+    <h3 class="sub">Example configs</h3>
+    <p class="intro">These come straight from the app repository at v0.3.0.</p>
+    <details class="first">
+      <summary><b>opencode</b><span>A coding agent. This config adds the phone as a model provider, plus an agent that only uses the phone.</span></summary>
+      <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>{
+  &#34;$schema&#34;: &#34;https://opencode.ai/config.json&#34;,
+  &#34;model&#34;: &#34;phone/gemma-4-e2b&#34;,
+  &#34;small_model&#34;: &#34;phone/gemma-4-e2b&#34;,
+  &#34;default_agent&#34;: &#34;phone-coder&#34;,
+  &#34;autoupdate&#34;: false,
+  &#34;share&#34;: &#34;disabled&#34;,
+  &#34;provider&#34;: {
+    &#34;litellm&#34;: {
+      &#34;npm&#34;: &#34;@ai-sdk/openai-compatible&#34;,
+      &#34;name&#34;: &#34;Phone pool (LiteLLM)&#34;,
+      &#34;options&#34;: {
+        &#34;baseURL&#34;: &#34;http://litellm.lan:4000/v1&#34;,
+        &#34;apiKey&#34;: &#34;{env:LITELLM_KEY}&#34;,
+        &#34;timeout&#34;: 1800000,
+        &#34;headerTimeout&#34;: 900000,
+        &#34;chunkTimeout&#34;: 600000
+      },
+      &#34;models&#34;: {
+        &#34;phone-a&#34;: {
+          &#34;name&#34;: &#34;Pixel 7 #1 (pinned)&#34;,
+          &#34;tool_call&#34;: true,
+          &#34;reasoning&#34;: false,
+          &#34;limit&#34;: {
+            &#34;context&#34;: 32768,
+            &#34;output&#34;: 2048
+          }
+        },
+        &#34;phone-b&#34;: {
+          &#34;name&#34;: &#34;Pixel 7 #2 (pinned)&#34;,
+          &#34;tool_call&#34;: true,
+          &#34;reasoning&#34;: false,
+          &#34;limit&#34;: {
+            &#34;context&#34;: 32768,
+            &#34;output&#34;: 2048
+          }
+        },
+        &#34;gemma-4-e2b&#34;: {
+          &#34;name&#34;: &#34;Phone pool (any)&#34;,
+          &#34;tool_call&#34;: true,
+          &#34;reasoning&#34;: false,
+          &#34;limit&#34;: {
+            &#34;context&#34;: 32768,
+            &#34;output&#34;: 2048
+          }
+        }
+      }
+    },
+    &#34;phone&#34;: {
+      &#34;npm&#34;: &#34;@ai-sdk/openai-compatible&#34;,
+      &#34;name&#34;: &#34;Phone (LAN llama.cpp)&#34;,
+      &#34;options&#34;: {
+        &#34;baseURL&#34;: &#34;http://phone.lan:8080/v1&#34;,
+        &#34;apiKey&#34;: &#34;{env:PHONE_KEY}&#34;,
+        &#34;timeout&#34;: 1800000,
+        &#34;headerTimeout&#34;: 900000,
+        &#34;chunkTimeout&#34;: 600000
+      },
+      &#34;models&#34;: {
+        &#34;gemma-4-e2b&#34;: {
+          &#34;name&#34;: &#34;Gemma 4 E2B (phone)&#34;,
+          &#34;tool_call&#34;: true,
+          &#34;reasoning&#34;: false,
+          &#34;limit&#34;: {
+            &#34;context&#34;: 32768,
+            &#34;output&#34;: 2048
+          }
+        }
+      }
+    }
+  },
+  &#34;permission&#34;: {
+    &#34;*&#34;: &#34;allow&#34;,
+    &#34;external_directory&#34;: &#34;deny&#34;,
+    &#34;webfetch&#34;: &#34;deny&#34;
+  },
+  &#34;tools&#34;: {
+    &#34;webfetch&#34;: false,
+    &#34;task&#34;: false,
+    &#34;skill&#34;: false,
+    &#34;todowrite&#34;: false,
+    &#34;glob&#34;: false,
+    &#34;grep&#34;: false
+  },
+  &#34;agent&#34;: {
+    &#34;phone-coder&#34;: {
+      &#34;description&#34;: &#34;Small mechanical coding tasks on a slow local model&#34;,
+      &#34;model&#34;: &#34;phone/gemma-4-e2b&#34;,
+      &#34;prompt&#34;: &#34;You are a careful, slow coding worker. You receive one small task. Do exactly that task and nothing else.\n\nRules:\n- Read only the files you need. Do not explore the repository.\n- Change as few files as possible; one file is the normal case.\n- Do not refactor, rename broadly, reformat, or &#39;improve&#39; unrelated code.\n- To search, use bash: `grep -rn \&#34;pattern\&#34; .` or `find . -name \&#34;*.py\&#34;`.\n- Do not run git. The runner handles branches and commits.\n- Run the check command the task gives you.\n- If the check fails, fix your change if the cause is obvious; otherwise stop and say what failed.\n- When the task is complete, reply with one short paragraph: what you changed, and the check result.&#34;,
+      &#34;tools&#34;: {
+        &#34;webfetch&#34;: false,
+        &#34;task&#34;: false,
+        &#34;skill&#34;: false,
+        &#34;todowrite&#34;: false,
+        &#34;glob&#34;: false,
+        &#34;grep&#34;: false
+      }
+    }
+  }
+}</code></pre></div>
+    </details>
+    <details>
+      <summary><b>LiteLLM, for more than one phone</b><span>Each task is “pinned” to one phone, so every step of the task goes to the same phone. That phone can then reuse the work it already did on earlier steps (its KV cache) instead of starting over.</span></summary>
+      <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code># LiteLLM gateway for the phone lane.
+#
+# Template: YAML-valid and used for the two-phone bring-up. Re-check the
+# `router_settings` keys against the installed LiteLLM on upgrade — some have
+# moved between releases.
+#
+# Two naming layers, deliberately:
+#   phone-a / phone-b : pinned, one deployment each. Use these for agent tasks
+#                       so every turn hits the same llama-server KV cache.
+#   qwen3.5-2b        : pooled, both deployments. Use for one-shot calls that
+#                       have no prefix worth preserving.
+#
+# The same endpoint appears twice (pinned and pooled). That is intentional:
+# model_name is the routing group, litellm_params is the deployment.
+
+model_list:
+  # ---- Pixel 7 #1 -------------------------------------------------------
+  - model_name: phone-a
+    litellm_params:
+      model: openai/qwen3.5-2b
+      api_base: http://phone-a.lan:8080/v1
+      api_key: os.environ/PHONE_A_KEY
+      timeout: 1800
+      stream_timeout: 1800
+      max_retries: 0
+
+  - model_name: gemma-4-e2b
+    litellm_params:
+      model: openai/qwen3.5-2b
+      api_base: http://phone-a.lan:8080/v1
+      api_key: os.environ/PHONE_A_KEY
+      timeout: 1800
+      stream_timeout: 1800
+      max_retries: 0
+
+  # ---- Pixel 7 #2 -------------------------------------------------------
+  - model_name: phone-b
+    litellm_params:
+      model: openai/qwen3.5-2b
+      api_base: http://phone-b.lan:8080/v1
+      api_key: os.environ/PHONE_B_KEY
+      timeout: 1800
+      stream_timeout: 1800
+      max_retries: 0
+
+  - model_name: gemma-4-e2b
+    litellm_params:
+      model: openai/qwen3.5-2b
+      api_base: http://phone-b.lan:8080/v1
+      api_key: os.environ/PHONE_B_KEY
+      timeout: 1800
+      stream_timeout: 1800
+      max_retries: 0
+
+router_settings:
+  routing_strategy: least-busy
+  # A phone takes minutes to first token and can spend half an hour on a task.
+  # Cloud-shaped defaults would abort healthy requests and cool the phone down.
+  timeout: 1800
+  num_retries: 0
+  allowed_fails: 5
+  cooldown_time: 60
+
+  # Sticky routing, if the client ever sends a session id
+  # (x-litellm-session-id, or metadata.session_id in the body).
+  # opencode does not send one by default, which is why the runner pins.
+  optional_pre_call_checks: [&#34;session_affinity&#34;]
+  deployment_affinity_ttl_seconds: 3600
+
+litellm_settings:
+  # This template deliberately configures no background health checks. A phone
+  # busy generating has no spare slot to answer a probe, so a completions-based
+  # check reports a healthy node as dead and takes it out of rotation. Leave the
+  # proxy&#39;s checks off until there is a cheap, non-completion probe wired to
+  # llama-server&#39;s /health.
+  request_timeout: 1800
+  drop_params: true
+</code></pre></div>
+    </details>
+  </div>
+</section>
+
+<section id="screens" class="band" aria-labelledby="screens-title">
+  <div class="wrap">
+    <p class="kicker">See it</p>
+    <h2 id="screens-title">The app.</h2>
+    <ul class="phones">
+      <li><figure class="phone">
+        <img src="/assets/screens/01.png" alt="Setup screen: reachability, node name and model choice before the first serve" width="1080" height="2400" loading="lazy" decoding="async">
+        <figcaption>Setup screen: reachability, node name and model choice before the first serve</figcaption>
+      </figure></li>
+      <li><figure class="phone">
+        <img src="/assets/screens/02.png" alt="Models screen: measured families, sizes and decode rates for this phone" width="1080" height="2400" loading="lazy" decoding="async">
+        <figcaption>Models screen: measured families, sizes and decode rates for this phone</figcaption>
+      </figure></li>
+      <li><figure class="phone">
+        <img src="/assets/screens/03.png" alt="Settings screen: detected device, engine build and performance profile" width="1080" height="2400" loading="lazy" decoding="async">
+        <figcaption>Settings screen: detected device, engine build and performance profile</figcaption>
+      </figure></li>
+    </ul>
+    <p class="prov">These are the app's own fastlane screenshots at v0.3.0, copied into this build — not a saved copy that could go stale.</p>
+  </div>
+</section>
+
+<section id="new" class="band" aria-labelledby="new-title">
+  <div class="wrap">
+    <p class="kicker">Release notes</p>
+    <h2 id="new-title">What's new in 0.3.0.</h2>
+    <div class="log">
+      <article class="card current">
+        <h3>Build 23 <span class="tag cyan">this release · v0.3.0</span></h3>
+        <p>This release moves the Android build to Kotlin 2.5, AGP 9.5, Gradle 9.9 and Compose BOM 2026.12, pins the llama.cpp engine to e9be3d8 with -fit off, and builds with stable NDK r30. The node now advertises model capabilities, exposes Prometheus metrics at /metrics, reports queue depth and Retry-After when busy, and adds Test this node. The CORE mark gains a mark-cost A/B with a debug-only setting, and upgrades show a one-time update banner.</p>
+      </article>
+      <article class="card">
+        <h3>Build 22</h3>
+        <p>Fixes the launcher icon. 0.2.1 shipped a different mark — three squares in the wrong arrangement with a square node — while the app itself drew the BENCH mark. The icon is now generated from the same coordinates as the logo: open square, round lamp, on the CORE ground.</p>
+      </article>
+      <article class="card">
+        <h3>Build 21</h3>
+        <p>Fixes an update-path hang. A server started by the previous build survives the
+update, keeps the backend port, and the new process could not start its own —
+the screen sat on STARTING indefinitely. The supervisor now reaps a server it
+did not start before launching.</p>
+      </article>
+    </div>
+    <p class="prov">Taken from the release notes at <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/fastlane/metadata/android/en-US/changelogs">the tag</a>, not written for this page.</p>
+  </div>
+</section>
+
+<section id="sources" class="band" aria-labelledby="sources-title">
+  <div class="wrap">
+    <p class="kicker">Where the numbers come from</p>
+    <h2 id="sources-title">Every number has a source.</h2>
+    <p class="intro">
+      Every figure on this page is read from a file in the app's repository at v0.3.0
+      when the page is built. If a value is missing there, the page says so instead of
+      making one up.
+    </p>
+    <div class="cards two">
+      <article class="card">
+        <h3>Release measurements</h3>
+        <ul class="src">
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/performance.md">docs/performance.md</a></li>
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/sustained-load.md">docs/sustained-load.md</a></li>
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/benchmark.md">docs/benchmark.md</a></li>
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/battery.md">docs/battery.md</a></li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Models and phones</h3>
+        <ul class="src">
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/app/app/src/main/assets/catalog.json">catalog.json</a></li>
+          <li><a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/devices">devices/</a></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="status" class="band" aria-labelledby="status-title">
+  <div class="wrap">
+    <!-- Demo recording: place a file at assets/demo.mp4 and uncomment. Nothing is
+         generated for this; a placeholder video would be a fabricated demo.
+
+    <h2>Two minutes of it running</h2>
+    <video controls preload="none" poster="https://lilim.org/og.png" style="width:100%;border-radius:28px;margin-bottom:32px">
+      <source src="/assets/demo.mp4" type="video/mp4">
+    </video>
+    -->
+    <p class="kicker">Status</p>
+    <h2 id="status-title">Early beta.</h2>
+    <div class="notice">
+      <p><b>Early beta · 0.3.0</b></p>
+      <p>Lilim AI is new software. The measurements on this page are real, but the app will
+        have rough edges. Expect things to break, and please
+        <a href="https://github.com/chezgoulet/lilim/issues">report it</a> when they do.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand small" href="#top" aria-label="Lilim AI home"><svg class="mark" viewBox="0 0 118 118" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5"><rect x="12" y="12" width="28" height="28"/><rect x="78" y="78" width="28" height="28"/><rect x="78" y="12" width="28" height="28"/><path d="M40 26h38M26 40v52h52"/></g><circle cx="59" cy="59" r="5" fill="currentColor"/></svg><span>Lilim AI</span></a>
+    <span>Apache-2.0</span>
+    <span class="grow"></span>
+    <a href="https://github.com/chezgoulet/lilim">Source</a>
+    <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/BUILDING.md">Build</a>
+    <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/docs/performance.md">Measurements</a>
+    <a href="https://github.com/chezgoulet/lilim/blob/v0.3.0/LICENSE">Licence</a>
+    <a href="/assets/fonts/OFL.txt">Font licence (OFL 1.1)</a>
+    <a href="https://github.com/chezgoulet/lilim/releases/tag/v0.3.0">Release 0.3.0</a>
+  </div>
+</footer>
+
+<script>
+// Theme toggle. The choice is remembered and wins over the system preference;
+// the label always names what the next press will do.
+(function () {
+  var b = document.getElementById('theme-toggle');
+  if (!b || !window.lilimTheme) return;
+  var root = document.documentElement;
+  function sync() {
+    var light = root.getAttribute('data-theme') === 'light';
+    var label = light ? 'Switch to dark theme' : 'Switch to light theme';
+    b.setAttribute('aria-pressed', String(light));
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    var word = b.querySelector('.theme-label');
+    if (word) word.textContent = light ? 'Light' : 'Dark';
+  }
+  b.addEventListener('click', function () {
+    window.lilimTheme.choose(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+  window.addEventListener('lilim:theme', sync);
+  sync();
+})();
+
+// Copy buttons on the example configs; hidden unless the clipboard is available.
+(function () {
+  if (!navigator.clipboard) return;
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var text = b.parentNode.querySelector('code').textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
